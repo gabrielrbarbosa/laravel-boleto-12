@@ -1,26 +1,10 @@
-FROM php:7.3.25-fpm-alpine3.11
+FROM php:8.6.1-fpm-alpine
 
-RUN apk add --no-cache \
-  openssl \
-  bash \
-  unzip \
-  vim \
-  $PHPIZE_DEPS \
-  libzip-dev \
-  zlib-dev \
-  libsodium-dev \
-  icu-dev
+RUN apk add --no-cache bash openssl unzip vim icu-libs icu-data-full libpng libzip oniguruma \
+    && apk add --no-cache --virtual .build-deps icu-dev libpng-dev libzip-dev oniguruma-dev zlib-dev \
+    && docker-php-ext-install -j"$(nproc)" gd intl mbstring zip \
+    && apk del .build-deps
 
-RUN docker-php-ext-configure intl
-RUN docker-php-ext-install zip sodium intl
-RUN docker-php-ext-enable zip sodium
-
-RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-
-
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
 WORKDIR /var/www
-
-EXPOSE 9000
-
-ENTRYPOINT ["php-fpm"]
