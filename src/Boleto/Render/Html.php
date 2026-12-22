@@ -154,12 +154,13 @@ class Html implements HtmlContract
     /**
      * Retorna a string contendo as imagens do código de barras, segundo o padrão Febraban
      *
-     * @param $codigo_barras
+     * @param string|null $codigo_barras
      *
      * @return string
      */
     public function getImagemCodigoDeBarras($codigo_barras)
     {
+        $codigo_barras = $codigo_barras ?? '';
         $codigo_barras = (strlen($codigo_barras) % 2 != 0 ? '0' : '') . $codigo_barras;
         $barcodes = ['00110', '10001', '01001', '11000', '00101', '10100', '01100', '00011', '10010', '01010'];
         for ($f1 = 9; $f1 >= 0; $f1--) {

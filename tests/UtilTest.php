@@ -32,6 +32,8 @@ class UtilTest extends TestCase
         $this->assertEquals('123', Util::onlyNumbers('asd123'));
         $this->assertEquals('asd123', Util::alphanumberOnly('_*(asd123)*_'));
         $this->assertEquals('asd123', Util::onlyAlphanumber('_*(asd123)*_'));
+        $this->assertSame('', Util::normalizeChars(null));
+        $this->assertSame('0', Util::normalizeChars('0'));
         $this->assertEquals('AaEeIiOoUu', Util::normalizeChars('ÁáÉéÍiÓóÚú'));
     }
 

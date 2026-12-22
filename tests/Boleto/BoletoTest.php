@@ -4,7 +4,9 @@ namespace Eduardokum\LaravelBoleto\Tests\Boleto;
 
 use Exception;
 use Eduardokum\LaravelBoleto\Pessoa;
-use PHPUnit\Framework\Constraint\IsType;
+use Eduardokum\LaravelBoleto\Boleto\Mail;
+use Eduardokum\LaravelBoleto\Boleto\Render\Html;
+use Eduardokum\LaravelBoleto\Exception\ValidationException;
 use Eduardokum\LaravelBoleto\Tests\TestCase;
 use Eduardokum\LaravelBoleto\Boleto\Render\Pdf;
 use Eduardokum\LaravelBoleto\Boleto\Banco as Boleto;
@@ -49,6 +51,24 @@ class BoletoTest extends TestCase
                 @unlink($file);
             }
         }
+    }
+
+    public function testNullBarcodeRendersLikeAnEmptyBarcode()
+    {
+        $html = new Html();
+
+        $this->assertSame($html->getImagemCodigoDeBarras(''), $html->getImagemCodigoDeBarras(null));
+        $this->assertSame($html->getImagemCodigoDeBarras('0123'), $html->getImagemCodigoDeBarras('123'));
+        $this->assertNotSame($html->getImagemCodigoDeBarras(''), $html->getImagemCodigoDeBarras('0'));
+    }
+
+    public function testMailRejectsMissingBoletoBeforeSending()
+    {
+        $mail = new Mail();
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('Informe o boleto');
+        $mail->send('template', 'subject', null);
     }
 
     public function testAddBoletos()
@@ -214,7 +234,7 @@ class BoletoTest extends TestCase
             'aceite' => $this->aceite(),
             'especieDoc' => 'DM',
         ]);
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boleto->renderHTML());
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -238,7 +258,7 @@ class BoletoTest extends TestCase
             'aceite' => $this->aceite(),
             'especieDoc' => 'DM',
         ]);
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boleto->renderHTML());
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -264,7 +284,7 @@ class BoletoTest extends TestCase
             'aceite' => $this->aceite(),
             'especieDoc' => 'DM',
         ]);
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boleto->renderHTML());
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -291,7 +311,7 @@ class BoletoTest extends TestCase
             'aceite' => $this->aceite(),
             'especieDoc' => 'DM',
         ]);
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boleto->renderHTML());
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -318,7 +338,7 @@ class BoletoTest extends TestCase
             'aceite' => $this->aceite(),
             'especieDoc' => 'DM',
         ]);
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boleto->renderHTML());
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -344,7 +364,7 @@ class BoletoTest extends TestCase
             'aceite' => $this->aceite(),
             'especieDoc' => 'DM',
         ]);
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boleto->renderHTML());
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -370,7 +390,7 @@ class BoletoTest extends TestCase
             'aceite' => $this->aceite(),
             'especieDoc' => 'DM',
         ]);
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boleto->renderHTML());
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -397,7 +417,7 @@ class BoletoTest extends TestCase
             'aceite' => 'S',
             'especieDoc' => 'DM',
         ]);
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boleto->renderHTML());
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -424,7 +444,7 @@ class BoletoTest extends TestCase
             'aceite' => 'S',
             'especieDoc' => 'DM',
         ]);
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boleto->renderHTML());
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -450,7 +470,7 @@ class BoletoTest extends TestCase
             'aceite' => 'S',
             'especieDoc' => 'DM',
         ]);
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boleto->renderHTML());
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -478,7 +498,7 @@ class BoletoTest extends TestCase
             'aceite' => 'N',
             'especieDoc' => 'DM',
         ]);
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boleto->renderHTML());
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -506,7 +526,7 @@ class BoletoTest extends TestCase
             'aceite' => 'N',
             'especieDoc' => 'DM',
         ]);
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boleto->renderHTML());
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -531,7 +551,7 @@ class BoletoTest extends TestCase
             'aceite' => $this->aceite(),
             'especieDoc' => 'DM',
         ]);
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boleto->renderHTML());
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -558,7 +578,7 @@ class BoletoTest extends TestCase
             'aceite' => 'N',
             'especieDoc' => 'DM',
         ]);
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boleto->renderHTML());
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -586,7 +606,7 @@ class BoletoTest extends TestCase
 
         $boletoHtml = $boleto->renderHTML();
 
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boletoHtml);
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -614,7 +634,7 @@ class BoletoTest extends TestCase
 
         $boletoHtml = $boleto->renderHTML();
 
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boletoHtml);
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -646,7 +666,7 @@ class BoletoTest extends TestCase
 
         $boletoHtml = $boleto->renderHTML();
 
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boletoHtml);
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -707,7 +727,7 @@ class BoletoTest extends TestCase
 
         $boletoHtml = $boleto->renderHTML();
 
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boletoHtml);
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -739,7 +759,7 @@ class BoletoTest extends TestCase
 
         $boletoHtml = $boleto->renderHTML();
 
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boletoHtml);
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -797,7 +817,7 @@ class BoletoTest extends TestCase
 
         $boletoHtml = $boleto->renderHTML();
 
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boletoHtml);
         $this->assertNotNull($boleto->renderPDF());
     }
@@ -826,7 +846,7 @@ class BoletoTest extends TestCase
             'aceite' => 'S',
             'especieDoc' => 'DM',
         ]);
-        $this->assertThat($boleto->toArray(), (new IsType(IsType::TYPE_ARRAY)));
+        $this->assertIsArray($boleto->toArray());
         $this->assertNotNull($boleto->renderHTML());
         $this->assertNotNull($boleto->renderPDF());
     }
