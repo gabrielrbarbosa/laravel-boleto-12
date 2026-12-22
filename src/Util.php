@@ -247,7 +247,7 @@ final class Util
      */
     public static function numbersOnly($string)
     {
-        return preg_replace('/[^[:digit:]]/', '', $string);
+        return preg_replace('/[^[:digit:]]/', '', $string ?? '');
     }
 
     /**
@@ -525,7 +525,7 @@ final class Util
     public static function fatorVencimento($date, $format = 'Y-m-d')
     {
         $date = ($date instanceof Carbon) ? $date : Carbon::createFromFormat($format, $date)->setTime(0, 0, 0);
-        $fator = (new Carbon('1997-10-07'))->diffInDays($date);
+        $fator = (int) (new Carbon('1997-10-07'))->diffInDays($date);
         $limit = $fator % 9000;
         if ($limit >= 1000) {
             return $limit;
@@ -573,7 +573,7 @@ final class Util
     public static function modulo11($n, $factor = 2, $base = 9, $x10 = 0, $resto10 = 0)
     {
         $sum = 0;
-        for ($i = mb_strlen($n); $i > 0; $i--) {
+        for ($i = mb_strlen($n ?? ''); $i > 0; $i--) {
             $sum += ((int) mb_substr($n, $i - 1, 1)) * $factor;
             if ($factor == $base) {
                 $factor = 1;
@@ -856,6 +856,7 @@ final class Util
         }
 
         $t = $f - $i;
+        $value = $value ?? '';
 
         if (mb_strlen($value) > $t) {
             throw new ValidationException(sprintf('String $valor maior que o tamanho definido em $ini e $fim: $valor=%s e tamanho é de: %s', mb_strlen($value), $t));

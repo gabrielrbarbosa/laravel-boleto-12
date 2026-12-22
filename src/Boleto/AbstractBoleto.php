@@ -980,11 +980,11 @@ abstract class AbstractBoleto implements BoletoContract
     /**
      * Retorna o campo Chave da nfe
      *
-     * @return string
+     * @return string|null
      */
     public function getChaveNfe()
     {
-        if (strlen($this->chaveNfe) != 44) {
+        if (strlen($this->chaveNfe ?? '') != 44) {
             return null;
         }
 

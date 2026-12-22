@@ -2,6 +2,7 @@
 
 namespace Eduardokum\LaravelBoleto\Tests;
 
+use Carbon\Carbon;
 use Eduardokum\LaravelBoleto\Boleto\AbstractBoleto;
 use Eduardokum\LaravelBoleto\Pessoa;
 use Exception;
@@ -35,6 +36,16 @@ class UtilTest extends TestCase
         $this->assertSame('', Util::normalizeChars(null));
         $this->assertSame('0', Util::normalizeChars('0'));
         $this->assertEquals('AaEeIiOoUu', Util::normalizeChars('ÁáÉéÍiÓóÚú'));
+    }
+
+    public function testNullFieldsBehaveLikeEmptyStrings()
+    {
+        $this->assertSame('', Util::numbersOnly(null));
+        $this->assertSame(0, Util::modulo11(null));
+
+        $line = str_split('12345');
+        Util::adiciona($line, 2, 4, null);
+        $this->assertSame('1   5', implode('', $line));
     }
 
     public function testModulos()
@@ -103,6 +114,14 @@ class UtilTest extends TestCase
         $this->assertEquals(0, Util::percent(1000, 0));
         $this->assertEquals(100, Util::percent(1000, 10));
         $this->assertEquals(10, Util::percentOf(1000, 100));
+    }
+
+    public function testDueDateFactorRollsOverUsingWholeDays()
+    {
+        $date = new Carbon('2025-02-21 23:59:59');
+        $this->assertSame(9999, Util::fatorVencimento($date));
+        $this->assertSame('23:59:59', $date->format('H:i:s'));
+        $this->assertSame(1000, Util::fatorVencimento('2025-02-22'));
     }
 
     public function testDatas()

@@ -35,12 +35,18 @@ class RetornoCnab400Test extends TestCase
         $retorno->rewind();
         $this->assertEquals(1, $retorno->key());
         $this->assertInstanceOf(Detalhe::class, $retorno->current());
+        $this->assertSame($retorno->getDetalhes()->count(), count($retorno));
         $retorno->seek(2);
         $this->assertEquals(2, $retorno->key());
         $this->assertInstanceOf(Detalhe::class, $retorno->current());
         $retorno->next();
         $this->assertEquals(3, $retorno->key());
         $this->assertInstanceOf(Detalhe::class, $retorno->current());
+
+        $retorno->seek(count($retorno));
+        $retorno->next();
+        $this->assertFalse($retorno->valid());
+        $this->assertNull($retorno->current());
 
         $this->expectException(Exception::class);
         $retorno->seek(100);

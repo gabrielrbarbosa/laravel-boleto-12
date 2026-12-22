@@ -100,24 +100,7 @@ class PessoaTest extends TestCase
 
         $pessoa2 = Pessoa::create($nome, $documento, $endereco, $bairro, $cep, $cidade, $uf, $email);
 
-        $pessoa_contrutor = new \ReflectionClass($pessoa);
-        $pessoa_create = new \ReflectionClass($pessoa2);
-
-        $propriedades = $pessoa_contrutor->getProperties();
-
-        foreach ($propriedades as $propriedade) {
-
-            $propriedade->setAccessible(true);
-            $valor_1 = $propriedade->getValue($pessoa);
-
-            $propriedade_create = $pessoa_create->getProperty($propriedade->getName());
-
-            $propriedade_create->setAccessible(true);
-            $valor_2 = $propriedade_create->getValue($pessoa2);
-
-            $this->assertEquals($valor_1, $valor_2);
-        }
-
+        $this->assertEquals($pessoa, $pessoa2);
     }
 
     public function testPessoaMascara()

@@ -6,6 +6,7 @@ use Exception;
 use Eduardokum\LaravelBoleto\Pessoa;
 use Eduardokum\LaravelBoleto\Boleto\Mail;
 use Eduardokum\LaravelBoleto\Boleto\Render\Html;
+use Eduardokum\LaravelBoleto\Boleto\Render\AbstractPdf;
 use Eduardokum\LaravelBoleto\Exception\ValidationException;
 use Eduardokum\LaravelBoleto\Tests\TestCase;
 use Eduardokum\LaravelBoleto\Boleto\Render\Pdf;
@@ -51,6 +52,29 @@ class BoletoTest extends TestCase
                 @unlink($file);
             }
         }
+    }
+
+    public function testPdfTextKeepsLatin1AccentsAndFormatting()
+    {
+        $pdf = new class extends AbstractPdf {
+            public function formatText(...$args)
+            {
+                return $this->_(...$args);
+            }
+        };
+
+        $this->assertSame('', $pdf->formatText(null));
+        $this->assertSame("Cobran\xe7a: 10% \xe0 vista", $pdf->formatText('Cobrança: %d%% à vista', 10));
+    }
+
+    public function testOptionalNfeKeyPreservesLeadingZeros()
+    {
+        $boleto = new Boleto\Banrisul();
+        $this->assertNull($boleto->getChaveNfe());
+
+        $key = str_repeat('0123456789', 4) . '0123';
+        $boleto->setChaveNfe($key);
+        $this->assertSame($key, $boleto->getChaveNfe());
     }
 
     public function testNullBarcodeRendersLikeAnEmptyBarcode()
